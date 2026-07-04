@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Authentication Suite - Web Dashboard</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Icons library -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Background Blur Blobs -->
+  <div class="blur-blob blob-1"></div>
+  <div class="blur-blob blob-2"></div>
+  <div class="blur-blob blob-3"></div>
+
+  <div class="app-container">
+    <!-- Navigation Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <i class="fa-solid fa-shield-halved brand-icon"></i>
+        <div class="brand-text">
+          <h1>AuthSuite Pro</h1>
+          <span>Advanced Web Portal</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#" class="nav-link active" data-target="landing-view"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" class="nav-link guest-only" data-target="login-view"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        <a href="#" class="nav-link guest-only" data-target="register-view"><i class="fa-solid fa-user-plus"></i> Register</a>
+        <a href="#" class="nav-link auth-only hidden" data-target="dashboard-view"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="#" class="nav-link admin-only hidden" data-target="admin-view"><i class="fa-solid fa-user-gear"></i> Admin Panel</a>
+        <button id="logout-btn" class="nav-btn auth-only hidden"><i class="fa-solid fa-power-off"></i> Logout</button>
+      </nav>
+    </header>
+
+    <!-- Main Workspace Layout (Full-width dynamic views) -->
+    <main class="main-layout full-width">
+      
+      <!-- Dynamic Views Section -->
+      <section class="views-section">
+        
+        <!-- View 1: Landing / Intro -->
+        <div id="landing-view" class="app-view active">
+          <div class="hero-card">
+            <h2>Secure Authentication Suite</h2>
+            <p>Welcome to the User Authentication Suite. This web portal connects directly to the Node.js Express REST API running on SQLite. It demonstrates standard, production-ready authentication paradigms.</p>
+            
+            <div class="features-grid">
+              <div class="feature-card">
+                <i class="fa-solid fa-key"></i>
+                <h3>JWT Auth & Rotation</h3>
+                <p>Generates short-lived Access tokens and rotates long-lived Refresh tokens to prevent token theft.</p>
+              </div>
+              <div class="feature-card">
+                <i class="fa-solid fa-user-lock"></i>
+                <h3>RBAC Protection</h3>
+                <p>Routes are strictly secured based on roles. Only verified <code>ADMIN</code> users can list and modify database users.</p>
+              </div>
+              <div class="feature-card">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <h3>Passwordless Magic Links</h3>
+                <p>Authenticate securely using unique 5-minute single-use email/username Magic Links without typing passwords.</p>
+              </div>
+              <div class="feature-card">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>Compliance Audit Trail</h3>
+                <p>Complete visibility with immutable database logs of all security events, logins, and profile changes.</p>
+              </div>
+              <div class="feature-card">
+                <i class="fa-solid fa-cookie-bite"></i>
+                <h3>HTTP-Only Cookies</h3>
+                <p>Tokens are stored securely in secure HTTP-only cookies, protecting sessions against XSS script theft.</p>
+              </div>
+              <div class="feature-card">
+                <i class="fa-solid fa-desktop"></i>
+                <h3>Session Management</h3>
+                <p>View and manage active login sessions. Revoke sessions to log out other devices instantly.</p>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button class="action-btn primary" onclick="showView('login-view')">Get Started <i class="fa-solid fa-arrow-right"></i></button>
+              <button class="action-btn secondary" id="toggle-console-nav-btn"><i class="fa-solid fa-terminal"></i> Show API Logs</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: Login -->
+        <div id="login-view" class="app-view">
+          <div class="auth-card">
+            <h2>Welcome Back</h2>
+            <p class="auth-sub">Choose a method to access your secure portal</p>
+            
+            <div class="auth-tabs">
+              <button class="auth-tab-btn active" id="tab-password-btn" onclick="toggleLoginTab('password')">Password</button>
+              <button class="auth-tab-btn" id="tab-magic-btn" onclick="toggleLoginTab('magic')">Magic Link</button>
+            </div>
+
+            <!-- Password Login Form -->
+            <form id="login-form">
+              <div class="form-group">
+                <label for="login-identifier"><i class="fa-solid fa-user"></i> Email or Username</label>
+                <input type="text" id="login-identifier" required placeholder="e.g. johndoe or john@example.com">
+              </div>
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                  <a href="#" class="forgot-link" onclick="showView('forgot-view')">Forgot Password?</a>
+                </div>
+                <input type="password" id="login-password" required placeholder="••••••••">
+              </div>
+              <button type="submit" class="submit-btn">Login <i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+            </form>
+
+            <!-- Magic Link Request Form -->
+            <form id="magic-link-form" class="hidden">
+              <div class="form-group">
+                <label for="magic-identifier"><i class="fa-solid fa-envelope"></i> Email or Username</label>
+                <input type="text" id="magic-identifier" placeholder="e.g. johndoe or john@example.com">
+              </div>
+              <p class="section-desc" style="margin-top: 0.5rem; line-height: 1.4;">We will generate a unique 5-minute link and print it in the mock email console server logs.</p>
+              <button type="submit" class="submit-btn">Send Magic Link <i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+
+            <p class="auth-footer">Don't have an account? <a href="#" onclick="showView('register-view')">Create one</a></p>
+          </div>
+        </div>
+
+        <!-- View 3: Register -->
+        <div id="register-view" class="app-view">
+          <div class="auth-card">
+            <h2>Create Account</h2>
+            <p class="auth-sub">Sign up for access. A mock verification link will log to console.</p>
+            
+            <form id="register-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-first-name">First Name</label>
+                  <input type="text" id="reg-first-name" required placeholder="John">
+                </div>
+                <div class="form-group">
+                  <label for="reg-last-name">Last Name</label>
+                  <input type="text" id="reg-last-name" placeholder="Doe">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="reg-username"><i class="fa-solid fa-user-tag"></i> Username</label>
+                <input type="text" id="reg-username" required placeholder="johndoe">
+              </div>
+              <div class="form-group">
+                <label for="reg-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="reg-email" required placeholder="john@example.com">
+              </div>
+              <div class="form-group">
+                <label for="reg-password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="reg-password" required placeholder="Min 6 chars, uppercase, digit" oninput="checkPasswordStrength(this.value, 'reg-pw-strength-bar', 'reg-pw-strength-text')">
+                <div class="pw-strength-container">
+                  <div class="pw-strength-bar" id="reg-pw-strength-bar"></div>
+                  <span class="pw-strength-text" id="reg-pw-strength-text">Password Strength</span>
+                </div>
+              </div>
+              <button type="submit" class="submit-btn">Register <i class="fa-solid fa-user-plus"></i></button>
+            </form>
+            <p class="auth-footer">Already have an account? <a href="#" onclick="showView('login-view')">Login</a></p>
+          </div>
+        </div>
+
+        <!-- View 4: Forgot Password -->
+        <div id="forgot-view" class="app-view">
+          <div class="auth-card">
+            <h2>Forgot Password</h2>
+            <p class="auth-sub">Enter your email and we'll print a reset link to the console</p>
+            
+            <form id="forgot-form">
+              <div class="form-group">
+                <label for="forgot-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="forgot-email" required placeholder="john@example.com">
+              </div>
+              <button type="submit" class="submit-btn">Send Reset Link <i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+            <p class="auth-footer">Remembered it? <a href="#" onclick="showView('login-view')">Go back to login</a></p>
+          </div>
+        </div>
+
+        <!-- View 5: Reset Password Form -->
+        <div id="reset-view" class="app-view">
+          <div class="auth-card">
+            <h2>Reset Password</h2>
+            <p class="auth-sub">Enter a new secure password for your account</p>
+            
+            <form id="reset-form">
+              <div class="form-group">
+                <label for="reset-password"><i class="fa-solid fa-lock"></i> New Password</label>
+                <input type="password" id="reset-password" required placeholder="Min 6 chars, uppercase, digit" oninput="checkPasswordStrength(this.value, 'reset-pw-strength-bar', 'reset-pw-strength-text')">
+                <div class="pw-strength-container">
+                  <div class="pw-strength-bar" id="reset-pw-strength-bar"></div>
+                  <span class="pw-strength-text" id="reset-pw-strength-text">Password Strength</span>
+                </div>
+              </div>
+              <button type="submit" class="submit-btn">Update Password <i class="fa-solid fa-circle-check"></i></button>
+            </form>
+          </div>
+        </div>
+
+        <!-- View 6: User Dashboard (Protected) -->
+        <div id="dashboard-view" class="app-view">
+          <div class="dashboard-grid">
+            
+            <!-- Column 1: User Profile summary -->
+            <div class="dashboard-col">
+              <!-- Profile Summary Card -->
+              <div class="profile-card card">
+                <div class="profile-header">
+                  <div class="avatar" id="dash-avatar-circle">
+                    <span id="dash-avatar-text">U</span>
+                  </div>
+                  <div class="profile-title">
+                    <h2 id="dash-fullname">Loading...</h2>
+                    <div class="badges-row">
+                      <span id="dash-role-badge" class="badge">USER</span>
+                      <span id="dash-status-badge" class="badge">Status</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="profile-details">
+                  <div class="detail-item">
+                    <span class="label">Username</span>
+                    <span class="value" id="dash-username">Loading...</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Email Address</span>
+                    <span class="value" id="dash-email">Loading...</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Joined Date</span>
+                    <span class="value" id="dash-joined">Loading...</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Portal Security Rating</span>
+                    <div class="security-meter-container">
+                      <div class="security-meter-bar" id="dash-security-score" style="width: 80%;"></div>
+                      <span class="security-score-text">Account Safety: Good</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active Sessions Card -->
+              <div class="card active-sessions-card">
+                <div class="card-header-icon">
+                  <i class="fa-solid fa-desktop"></i>
+                  <h3>Active Device Sessions</h3>
+                </div>
+                <p class="section-desc">Logout other devices currently holding valid refresh tokens.</p>
+                <div class="sessions-list" id="sessions-list-container">
+                  <div class="text-muted text-center py-2">Loading active sessions...</div>
+                </div>
+              </div>
+
+              <!-- Security Audit Logs Card -->
+              <div class="card security-logs-card">
+                <div class="card-header-icon">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                  <h3>Account Security Logs</h3>
+                </div>
+                <p class="section-desc">Compliance audit trail tracking login events and settings changes.</p>
+                <div class="security-timeline" id="security-logs-container">
+                  <div class="text-muted text-center py-2">Loading security logs...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Column 2: Profile Settings -->
+            <div class="dashboard-col">
+              <div class="settings-card card">
+                <h3>Update Personal Details</h3>
+                <form id="update-profile-form">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="update-first-name">First Name</label>
+                      <input type="text" id="update-first-name" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="update-last-name">Last Name</label>
+                      <input type="text" id="update-last-name">
+                    </div>
+                  </div>
+                  <button type="submit" class="settings-btn">Save Changes <i class="fa-solid fa-user-pen"></i></button>
+                </form>
+
+                <hr class="card-divider">
+
+                <h3>Change Account Password</h3>
+                <form id="change-password-form">
+                  <div class="form-group">
+                    <label for="change-current-pass">Current Password</label>
+                    <input type="password" id="change-current-pass" required placeholder="••••••••">
+                  </div>
+                  <div class="form-group">
+                    <label for="change-new-pass">New Password</label>
+                    <input type="password" id="change-new-pass" required placeholder="Min 6 chars, uppercase, digit" oninput="checkPasswordStrength(this.value, 'change-pw-strength-bar', 'change-pw-strength-text')">
+                    <div class="pw-strength-container">
+                      <div class="pw-strength-bar" id="change-pw-strength-bar"></div>
+                      <span class="pw-strength-text" id="change-pw-strength-text">Password Strength</span>
+                    </div>
+                  </div>
+                  <button type="submit" class="settings-btn danger">Update Password <i class="fa-solid fa-key"></i></button>
+                </form>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- View 7: Admin Panel (Protected + RBAC Admin only) -->
+        <div id="admin-view" class="app-view">
+          <div class="admin-card card">
+            <div class="admin-header">
+              <h2><i class="fa-solid fa-user-lock"></i> Administration Control</h2>
+              <p>Role-Based Access: Modify roles, verify emails, or delete users instantly.</p>
+            </div>
+            
+            <div class="table-container">
+              <table id="users-table">
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Verified</th>
+                    <th>Joined Date</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <tr>
+                    <td colspan="7" class="text-center">Loading users from database...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Collapsible API Live Console Logger Drawer -->
+    <aside id="logger-drawer" class="logger-drawer">
+      <div class="logger-container">
+        <div class="logger-header">
+          <h3><i class="fa-solid fa-terminal"></i> Live HTTP Request Logs</h3>
+          <div class="logger-actions">
+            <button id="clear-logs-btn" title="Clear console log"><i class="fa-solid fa-trash-can"></i></button>
+            <button id="close-logger-btn" class="close-drawer-btn" title="Close drawer"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div id="logs-output" class="logs-output">
+          <div class="log-entry system">
+            <span class="timestamp">12:00:00</span>
+            <span class="log-message">Console initialised. Make requests to see HTTP data...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Floating Action Button to toggle Logger -->
+    <button id="toggle-logger-btn" class="toggle-logger-btn" title="Toggle Live API Console">
+      <i class="fa-solid fa-terminal"></i>
+      <span id="logger-badge" class="logger-badge hidden">0</span>
+    </button>
+
+    <!-- Global Notification Toasts -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
